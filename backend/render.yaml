@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: panini-wc26-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - key: FIREBASE_PROJECT_ID
+        value: paniniworldcup26-c10d4
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://paniniworldcup26-c10d4.web.app,https://paniniworldcup26-c10d4.firebaseapp.com
