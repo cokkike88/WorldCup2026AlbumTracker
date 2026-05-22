@@ -7,9 +7,14 @@ export class FirebaseService implements OnModuleInit {
 
   onModuleInit() {
     if (!admin.apps.length) {
-      this.app = admin.initializeApp({
+      const credJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+      const options: admin.AppOptions = {
         projectId: process.env.FIREBASE_PROJECT_ID || 'paniniworldcup26-c10d4',
-      });
+      };
+      if (credJson) {
+        options.credential = admin.credential.cert(JSON.parse(credJson));
+      }
+      this.app = admin.initializeApp(options);
     } else {
       this.app = admin.apps[0]!;
     }
