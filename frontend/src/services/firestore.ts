@@ -1,5 +1,5 @@
 import type { Unsubscribe } from 'firebase/firestore';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, deleteField } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
 export interface CollectionData {
@@ -24,12 +24,20 @@ export async function updateStickerCount(
 ): Promise<void> {
   const ref = doc(db, 'collections', userId);
   const updated = { ...currentStickers, [stickerId]: count };
-  if (count === 0) delete updated[stickerId];
-  await setDoc(ref, {
-    stickers: updated,
-    displayName,
-    updatedAt: new Date().toISOString(),
-  }, { merge: true });
+  if (count === 0) {
+    delete updated[stickerId];
+    await setDoc(ref, {
+      stickers: { ...updated, [stickerId]: deleteField() },
+      displayName,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+  } else {
+    await setDoc(ref, {
+      stickers: updated,
+      displayName,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+  }
 }
 
 export async function saveFullCollection(
